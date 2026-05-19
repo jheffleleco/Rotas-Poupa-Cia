@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Permissions-Policy" content="camera=*, geolocation=*, microphone=*">
+<title>Poupa&amp;Cia Logistics PRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14;--surface:#161920;--surface2:#1e222d;
+  --border:#2a2f3e;--accent:#f5a623;--accent2:#00e5a0;
+  --accent3:#7c83f5;--danger:#ff4757;--text:#e8eaf0;
+  --muted:#6b7280;--radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Barlow',sans-serif;font-weight:400;
+  padding-bottom:84px;min-height:100vh;overflow-x:hidden;
+}
+
+/* ── OFFLINE BANNER ── */
+#offlineBanner{
+  display:none;position:fixed;top:0;left:0;right:0;z-index:9999;
+  background:#ff4757;color:#fff;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:1px;text-align:center;
+  padding:10px 16px;
+  animation:slideDown .3s ease;
+}
+#offlineBanner.show{display:block;}
+@keyframes slideDown{from{transform:translateY(-100%);}to{transform:translateY(0);}}
+
+/* ── PERMISSION MODAL ── */
+.perm-modal-bg{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:8000;align-items:center;justify-content:center;padding:20px;
+}
+.perm-modal-bg.show{display:flex;}
+.perm-modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:24px;width:100%;max-width:340px;
+  animation:fadeUp .25s ease;
+}
+.perm-modal-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;
+  color:var(--accent);margin-bottom:8px;
+}
+.perm-modal-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;}
+.perm-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;background:var(--surface2);border-radius:10px;
+  margin-bottom:8px;border:1px solid var(--border);
+}
+.perm-icon{font-size:22px;}
+.perm-info strong{font-size:14px;color:var(--text);display:block;}
+.perm-info span{font-size:11px;color:var(--muted);}
+.perm-status{
+  margin-left:auto;font-size:10px;font-weight:700;letter-spacing:1px;
+  padding:3px 8px;border-radius:10px;
+}
+.perm-status.ok{background:rgba(0,229,160,.15);color:var(--accent2);}
+.perm-status.pend{background:rgba(245,166,35,.15);color:var(--accent);}
+.perm-status.neg{background:rgba(255,71,87,.15);color:var(--danger);}
+.btn-perm-ok{
+  width:100%;margin-top:14px;padding:13px;
+  background:var(--accent);color:#0d0f14;
+  border:none;border-radius:10px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:15px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+}
+
+/* ── HEADER ── */
+header{
+  position:sticky;top:0;z-index:200;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:13px 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.logo{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:21px;
+  letter-spacing:1px;color:var(--text);display:flex;align-items:center;gap:8px;
+}
+.logo span{color:var(--accent);}
+.logo-icon{
+  width:30px;height:30px;background:var(--accent);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.badge{
+  background:var(--accent2);color:#0d0f14;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:10px;letter-spacing:1.5px;padding:3px 8px;border-radius:20px;
+}
+.header-right{display:flex;align-items:center;gap:8px;}
+.btn-perm-header{
+  background:rgba(255,71,87,.15);border:1px solid rgba(255,71,87,.3);
+  border-radius:8px;padding:5px 9px;cursor:pointer;
+  font-size:14px;color:var(--danger);
+}
+.btn-perm-header.ok{
+  background:rgba(0,229,160,.1);border-color:rgba(0,229,160,.2);color:var(--accent2);
+}
+
+/* ── PAGES ── */
+.container{padding:14px;}
+.page{display:none;}
+.active{display:block;animation:fadeUp .22s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.page-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;
+  letter-spacing:.5px;margin-bottom:14px;color:var(--text);
+}
+.page-title span{color:var(--accent);}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;position:relative;overflow:hidden;
+}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat:nth-child(1)::before{background:var(--accent);}
+.stat:nth-child(2)::before{background:var(--danger);}
+.stat:nth-child(3)::before{background:var(--accent2);}
+.stat:nth-child(4)::before{background:#7c83f5;}
+.stat h2{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:34px;line-height:1;}
+.stat p{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* ── LIVE PANEL ── */
+.live-panel{
+  background:linear-gradient(135deg,var(--surface),var(--surface2));
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 16px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.live-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;color:var(--accent);text-transform:uppercase;}
+.live-clock{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;letter-spacing:.5px;}
+.live-status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;}
+.pulse-dot{
+  width:10px;height:10px;background:var(--accent2);border-radius:50%;
+  animation:pulseAnim 1.6s infinite;
+}
+@keyframes pulseAnim{
+  0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(0,229,160,.7);}
+  70%{transform:scale(1);box-shadow:0 0 0 8px rgba(0,229,160,0);}
+  100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(0,229,160,0);}
+}
+
+/* ── CARD ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:15px;margin-bottom:13px;
+}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.card-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;
+  letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+
+/* ══ ROTEIRIZAÇÃO ══ */
+.route-master-card{
+  background:linear-gradient(135deg,#0d1a12,#0f1820);
+  border:1px solid var(--accent2);border-radius:var(--radius);
+  padding:15px;margin-bottom:13px;position:relative;overflow:hidden;
+}
+.route-master-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));
+}
+.route-master-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:17px;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);
+  display:flex;align-items:center;gap:8px;margin-bottom:4px;
+}
+.route-master-sub{font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.5;}
+.route-stats-row{display:flex;gap:8px;margin-bottom:14px;}
+.route-stat-mini{
+  flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:8px;padding:10px 8px;text-align:center;
+}
+.rsm-val{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;line-height:1;}
+.rsm-label{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+.btn-rota-completa{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--accent2),#00c48a);
+  color:#0d0f14;border:none;border-radius:10px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:16px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:opacity .2s,transform .1s;margin-bottom:8px;
+}
+.btn-rota-completa:active{opacity:.85;transform:scale(.98);}
+.btn-rota-completa:disabled{opacity:.35;cursor:not-allowed;}
+.btn-rota-waze{
+  width:100%;padding:11px;
+  background:rgba(124,131,245,.15);color:var(--accent3);
+  border:1px solid rgba(124,131,245,.3);border-radius:10px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:14px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+}
+.btn-rota-waze:active{opacity:.8;}
+.btn-rota-waze:disabled{opacity:.35;cursor:not-allowed;}
+.route-tip{
+  margin-top:10px;padding:8px 12px;
+  background:rgba(245,166,35,.07);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;font-size:11px;color:var(--muted);line-height:1.5;
+}
+
+/* ══ BUSCA COMÉRCIOS ══ */
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.cat-btn{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 8px;cursor:pointer;display:flex;align-items:center;gap:8px;
+  font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;color:var(--text);
+  transition:all .2s;text-align:left;
+}
+.cat-btn:active,.cat-btn.ativa{border-color:var(--accent);background:rgba(245,166,35,.1);color:var(--accent);}
+.cat-btn .cat-emoji{font-size:18px;flex-shrink:0;}
+.cat-btn .cat-label{line-height:1.2;font-size:12px;}
+.cat-btn .cat-label strong{display:block;font-size:13px;}
+
+.search-section{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}
+.search-section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.search-row{display:flex;gap:8px;align-items:center;}
+.search-wrap{position:relative;flex:1;}
+.search-input{
+  width:100%;padding:11px 36px 11px 14px;background:var(--bg);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);
+  font-family:'Barlow',sans-serif;font-size:14px;transition:border-color .2s,box-shadow .2s;
+}
+.search-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,166,35,.12);}
+.search-input::placeholder{color:var(--muted);}
+.search-clear{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);font-size:18px;
+  cursor:pointer;display:none;line-height:1;padding:2px;
+}
+.btn-buscar{
+  background:var(--accent);color:#0d0f14;border:none;border-radius:8px;
+  padding:11px 14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:1px;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.btn-buscar:active{opacity:.85;}
+
+.results-panel{
+  display:none;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:12px;overflow:hidden;max-height:320px;overflow-y:auto;
+}
+.results-panel.aberto{display:block;}
+.result-header{
+  padding:10px 14px;background:rgba(245,166,35,.08);border-bottom:1px solid var(--border);
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:2;
+}
+.result-count{background:var(--accent);color:#0d0f14;font-size:10px;padding:2px 7px;border-radius:10px;}
+.result-item{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  transition:background .15s;display:flex;align-items:center;gap:10px;
+}
+.result-item:last-child{border-bottom:none;}
+.result-item:active{background:rgba(245,166,35,.08);}
+.result-icon{font-size:20px;flex-shrink:0;}
+.result-info{flex:1;min-width:0;}
+.result-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.result-addr{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3;}
+.result-add-btn{
+  background:var(--accent2);color:#0d0f14;border:none;border-radius:6px;
+  padding:8px 11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:12px;letter-spacing:1px;cursor:pointer;flex-shrink:0;white-space:nowrap;
+}
+.result-add-btn:active{opacity:.8;}
+.result-loading,.result-empty{padding:18px 14px;color:var(--muted);font-size:13px;text-align:center;}
+.result-spinner{
+  display:inline-block;width:16px;height:16px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;
+  vertical-align:middle;margin-right:6px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.already-badge{
+  background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.2);
+  border-radius:6px;padding:5px 9px;font-size:10px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;flex-shrink:0;white-space:nowrap;
+}
+
+/* ══ RESIDENCIAL ══ */
+.resi-card{
+  background:linear-gradient(135deg,#0f0f1a,#14101d);
+  border:1px solid rgba(124,131,245,.3);border-radius:var(--radius);
+  padding:15px;margin-bottom:13px;position:relative;overflow:hidden;
+}
+.resi-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent3),#a78bfa);
+}
+.resi-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:16px;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--accent3);
+  display:flex;align-items:center;gap:8px;margin-bottom:12px;
+}
+.resi-form-row{display:flex;gap:8px;margin-bottom:8px;}
+.resi-field{flex:1;}
+.resi-field label{
+  display:block;font-size:9px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:5px;
+}
+.resi-input{
+  width:100%;padding:10px 12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);
+  font-family:'Barlow',sans-serif;font-size:13px;transition:border-color .2s,box-shadow .2s;
+}
+.resi-input:focus{outline:none;border-color:var(--accent3);box-shadow:0 0 0 3px rgba(124,131,245,.12);}
+.resi-input::placeholder{color:var(--muted);}
+.resi-geocode-row{display:flex;gap:8px;margin-top:8px;}
+.btn-resi-geocode{
+  flex:1;background:rgba(124,131,245,.15);color:var(--accent3);
+  border:1px solid rgba(124,131,245,.3);border-radius:8px;padding:10px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;
+}
+.btn-resi-geocode:active{opacity:.8;}
+.btn-resi-add{
+  background:var(--accent3);color:#fff;border:none;border-radius:8px;
+  padding:10px 16px;font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+  transition:opacity .2s;white-space:nowrap;
+}
+.btn-resi-add:active{opacity:.8;}
+.resi-loading{
+  display:none;align-items:center;gap:6px;padding:8px 0;font-size:12px;color:var(--muted);
+}
+.resi-loading.visible{display:flex;}
+.resi-geocode-result{
+  display:none;margin-top:8px;padding:10px 12px;
+  background:rgba(124,131,245,.07);border:1px solid rgba(124,131,245,.2);
+  border-radius:8px;font-size:12px;line-height:1.5;
+}
+.resi-geocode-result.visible{display:block;}
+.geo-addr{font-weight:500;color:var(--accent3);margin-bottom:2px;}
+.geo-coords{font-size:10px;color:var(--muted);}
+.btn-resi-confirm{
+  width:100%;margin-top:8px;padding:10px;background:var(--accent3);color:#fff;
+  border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+}
+.btn-resi-confirm:active{opacity:.8;}
+
+/* ══ FILA / STOPS ══ */
+.fila-header{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;
+  letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  margin:5px 0 10px 2px;display:flex;align-items:center;justify-content:space-between;
+}
+.fila-count-badge{
+  background:var(--surface2);border:1px solid var(--border);border-radius:20px;
+  padding:3px 10px;font-size:12px;color:var(--accent);
+}
+.btn-limpar-fila{
+  background:rgba(255,71,87,.1);color:var(--danger);
+  border:1px solid rgba(255,71,87,.2);border-radius:6px;
+  padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;
+}
+.stops-list{display:flex;flex-direction:column;gap:10px;}
+.stop-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px;display:flex;flex-direction:column;
+  gap:10px;position:relative;animation:fadeUp .22s ease;
+}
+.stop-card.primeira{border-color:var(--accent2);background:rgba(0,229,160,.03);}
+.stop-card.tipo-residencial{border-color:rgba(124,131,245,.4);background:rgba(124,131,245,.03);}
+.stop-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.stop-badge-ordem{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;
+  background:var(--border);color:var(--muted);padding:2px 8px;
+  border-radius:20px;white-space:nowrap;flex-shrink:0;
+}
+.stop-card.primeira .stop-badge-ordem{background:var(--accent2);color:#0d0f14;}
+.stop-card.tipo-residencial .stop-badge-ordem{background:rgba(124,131,245,.25);color:var(--accent3);}
+.stop-type-tag{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:10px;}
+.tag-comercial{background:rgba(245,166,35,.15);color:var(--accent);}
+.tag-residencial{background:rgba(124,131,245,.15);color:var(--accent3);}
+.stop-info-main{display:flex;flex-direction:column;gap:3px;}
+.stop-name-title{font-weight:600;font-size:14px;line-height:1.3;}
+.stop-addr-sub{font-size:11px;color:var(--muted);line-height:1.4;}
+.stop-distance-info{font-size:11px;color:var(--accent);font-weight:500;}
+.stop-actions-row{display:flex;gap:8px;}
+.btn-maps-direct{
+  flex:1;background:var(--accent2);color:#0d0f14;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;
+  letter-spacing:1px;text-transform:uppercase;border:none;padding:9px 10px;
+  border-radius:8px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;gap:6px;transition:opacity .2s;
+}
+.btn-maps-direct:active{opacity:.85;}
+.btn-stop-delete{
+  background:rgba(255,71,87,.1);color:var(--danger);
+  border:1px solid rgba(255,71,87,.2);padding:9px 12px;border-radius:8px;
+  cursor:pointer;font-size:13px;transition:background .2s;
+}
+.btn-stop-delete:active{background:rgba(255,71,87,.25);}
+
+/* ── EMPTY STATE ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;padding:28px 0;gap:10px;text-align:center;}
+.empty-state .es-icon{font-size:44px;opacity:.35;}
+.empty-state .es-text{font-size:13px;color:var(--muted);line-height:1.5;max-width:220px;}
+
+/* ── FORMS ── */
+.field{margin-top:12px;}
+.field label{display:block;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+  width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;
+  transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;
+}
+input[type=text]:focus,input[type=number]:focus,input[type=email]:focus,
+input[type=tel]:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,166,35,.12);
+}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+select option{background:var(--surface2);}
+
+/* ── BUTTONS ── */
+.btn{
+  width:100%;padding:13px;margin-top:13px;border:none;border-radius:10px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:transform .1s,opacity .2s;
+}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--accent);color:#0d0f14;}
+.btn-success{background:var(--accent2);color:#0d0f14;}
+.btn-danger{background:var(--danger);color:#fff;}
+
+/* ── METERS ── */
+.meter-row{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.meter-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);width:58px;flex-shrink:0;}
+.meter-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.meter-fill{height:100%;border-radius:4px;transition:width .4s ease;width:0%;}
+.meter-value{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;width:36px;text-align:right;}
+input[type=range]{width:100%;padding:0;border:none;background:transparent;}
+
+/* ── OCC ── */
+.occ-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;}
+.occ-btn{
+  padding:12px 8px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;color:var(--muted);font-family:'Barlow',sans-serif;
+  font-size:12px;font-weight:500;cursor:pointer;text-align:center;transition:all .2s;
+}
+.occ-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(245,166,35,.08);}
+
+/* ── SUPPLIER ── */
+.supplier-list{list-style:none;margin-top:4px;}
+.supplier-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);}
+.supplier-item:last-child{border-bottom:none;}
+.supplier-name{display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px;}
+.supplier-dot{width:8px;height:8px;background:var(--accent2);border-radius:50%;}
+
+/* ── PROFILE ── */
+.avatar-area{display:flex;flex-direction:column;align-items:center;padding:18px 0 10px;gap:8px;}
+.avatar{width:76px;height:76px;border-radius:50%;background:var(--surface2);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:34px;}
+.avatar-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:.5px;color:var(--muted);font-style:italic;}
+
+/* ── BOTTOM NAV ── */
+.bottom{
+  position:fixed;bottom:0;width:100%;background:var(--surface);
+  border-top:1px solid var(--border);display:flex;justify-content:space-around;
+  align-items:center;padding:9px 0 max(13px,env(safe-area-inset-bottom));z-index:200;
+}
+.navBtn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:6px 10px;border-radius:10px;border:none;background:transparent;
+}
+.navBtn.active-nav .nav-label{color:var(--accent);}
+.nav-icon{font-size:21px;line-height:1;}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--accent2);color:#0d0f14;font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;font-size:14px;letter-spacing:1px;padding:10px 20px;
+  border-radius:30px;opacity:0;pointer-events:none;transition:all .3s;z-index:500;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- OFFLINE BANNER -->
+<div id="offlineBanner">
+  📵 SEM CONEXÃO — Funções de busca indisponíveis. A rota salva continua funcionando.
+</div>
+
+<!-- PERMISSION MODAL -->
+<div class="perm-modal-bg" id="permModal">
+  <div class="perm-modal">
+    <div class="perm-modal-title">🔐 Permissões Necessárias</div>
+    <div class="perm-modal-sub">O app precisa das permissões abaixo para funcionar corretamente. Toque em "Liberar" e confirme no celular.</div>
+    <div class="perm-item">
+      <span class="perm-icon">📍</span>
+      <div class="perm-info"><strong>Localização GPS</strong><span>Otimizar rotas em tempo real</span></div>
+      <span class="perm-status pend" id="pst-geo">PEND.</span>
+    </div>
+    <div class="perm-item">
+      <span class="perm-icon">📷</span>
+      <div class="perm-info"><strong>Câmera</strong><span>Comprovantes e canhotos</span></div>
+      <span class="perm-status pend" id="pst-cam">PEND.</span>
+    </div>
+    <button class="btn-perm-ok" id="btnPermLiberar" onclick="solicitarPermissoes()">📲 Liberar Permissões</button>
+    <button class="btn-perm-ok" style="background:var(--surface2);color:var(--muted);margin-top:8px;" onclick="fecharModalPerm()">Pular por agora</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🚚</div>
+    Poupa<span>&</span>Cia
+  </div>
+  <div class="header-right">
+    <button class="btn-perm-header" id="btnPermHeader" onclick="abrirModalPerm()" title="Permissões do app">🔒</button>
+    <div class="badge">PRO v4.1</div>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="dashboard" class="page active">
+
+  <div class="live-panel">
+    <div>
+      <div class="live-title">Poupa&amp;Cia Monitor</div>
+      <div class="live-clock" id="liveClock">00:00:00</div>
+    </div>
+    <div class="live-status">
+      <div class="pulse-dot"></div>
+      <span id="st-ef">Iniciando...</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><h2 id="st-entregas">0</h2><p>Entregas Concl.</p></div>
+    <div class="stat"><h2 id="st-pendentes">0</h2><p>Restantes na Fila</p></div>
+    <div class="stat"><h2><span id="st-km">—</span><small style="font-size:14px"> km</small></h2><p>Próxima Parada</p></div>
+    <div class="stat"><h2><span id="st-status">OK</span></h2><p>Sistema</p></div>
+  </div>
+
+  <!-- ── BLOCO 1: ROTEIRIZAÇÃO ── -->
+  <div class="route-master-card">
+    <div class="route-master-title">🗺️ Roteirização Completa</div>
+    <div class="route-master-sub">Monte a rota otimizada com todas as paradas de uma só vez no Google Maps.</div>
+    <div class="route-stats-row">
+      <div class="route-stat-mini"><div class="rsm-val" id="rm-total">0</div><div class="rsm-label">Paradas</div></div>
+      <div class="route-stat-mini"><div class="rsm-val" id="rm-comercial">0</div><div class="rsm-label">Comércios</div></div>
+      <div class="route-stat-mini"><div class="rsm-val" id="rm-residencial">0</div><div class="rsm-label">Residências</div></div>
+      <div class="route-stat-mini"><div class="rsm-val" id="rm-dist">—</div><div class="rsm-label">km Total</div></div>
+    </div>
+    <button class="btn-rota-completa" id="btnRotaCompleta" disabled>
+      🚀 Abrir Rota Completa no Maps
+    </button>
+    <button class="btn-rota-waze" id="btnRotaWaze" disabled>
+      🟦 Abrir 1ª Parada no Waze
+    </button>
+    <div class="route-tip">
+      💡 Adicione comércios ou residências abaixo. Com 1+ paradas o botão libera a rota sequencial otimizada.
+    </div>
+  </div>
+
+  <!-- ── BLOCO 2: BUSCA COMÉRCIOS ── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Filtro Comercial Inteligente</div>
+    </div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">
+      Toque para listar estabelecimentos da categoria em Dourados
+    </div>
+    <div class="cat-grid">
+      <button class="cat-btn" data-filtro="shop=supermarket ou shop=convenience ou shop=grocery">
+        <span class="cat-emoji">🏪</span>
+        <span class="cat-label"><strong>Mercados</strong>Supermercados</span>
+      </button>
+      <button class="cat-btn" data-filtro="shop=butcher">
+        <span class="cat-emoji">🥩</span>
+        <span class="cat-label"><strong>Açougues</strong>Frigoríficos</span>
+      </button>
+      <button class="cat-btn" data-filtro="amenity=bar ou amenity=pub ou shop=alcohol">
+        <span class="cat-emoji">🍺</span>
+        <span class="cat-label"><strong>Conveniências</strong>Distribuidoras</span>
+      </button>
+      <button class="cat-btn" data-filtro="amenity=restaurant ou amenity=fast_food ou amenity=cafe">
+        <span class="cat-emoji">🍔</span>
+        <span class="cat-label"><strong>Restaurantes</strong>Lanchonetes</span>
+      </button>
+      <button class="cat-btn" data-filtro="shop=bakery">
+        <span class="cat-emoji">🥖</span>
+        <span class="cat-label"><strong>Padarias</strong>Panificadoras</span>
+      </button>
+      <button class="cat-btn" data-filtro="shop=pharmacy ou amenity=pharmacy">
+        <span class="cat-emoji">💊</span>
+        <span class="cat-label"><strong>Farmácias</strong>Drogarias</span>
+      </button>
+      <button class="cat-btn" data-filtro="shop=pet">
+        <span class="cat-emoji">🐾</span>
+        <span class="cat-label"><strong>Pet Shops</strong>Veterinários</span>
+      </button>
+      <button class="cat-btn" data-filtro="commercial_nodes">
+        <span class="cat-emoji">🏬</span>
+        <span class="cat-label"><strong>Outros</strong>Pontos de Venda</span>
+      </button>
+    </div>
+
+    <div class="search-section">
+      <div class="search-section-title">🔍 Filtrar por Nome Fantasia / Letreiro</div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <input class="search-input" id="addrInput" type="text"
+            placeholder="Ex: Santos, Extra, Central..."
+            autocomplete="off" autocorrect="off" autocapitalize="none"
+            spellcheck="false">
+          <button class="search-clear" id="searchClear">✕</button>
+        </div>
+        <button class="btn-buscar" id="btnBuscar">Buscar</button>
+      </div>
+    </div>
+
+    <div class="results-panel" id="resultsPanel">
+      <div class="result-header">
+        <span id="resultTitle">Estabelecimentos</span>
+        <span class="result-count" id="resultCount">0</span>
+      </div>
+      <div id="resultsList"></div>
+    </div>
+  </div>
+
+  <!-- ── BLOCO 3: RESIDENCIAL ── -->
+  <div class="resi-card">
+    <div class="resi-title">🏠 Endereços Residenciais</div>
+    <div class="resi-form-row">
+      <div class="resi-field">
+        <label>Nome do Cliente / Destinatário</label>
+        <input class="resi-input" type="text" id="resiNome" placeholder="Ex: João da Silva" autocomplete="name">
+      </div>
+    </div>
+    <div class="resi-form-row">
+      <div class="resi-field" style="flex:2">
+        <label>Rua / Avenida</label>
+        <input class="resi-input" type="text" id="resiRua" placeholder="Ex: Rua W. G. Torres" autocomplete="street-address">
+      </div>
+      <div class="resi-field" style="flex:0.7">
+        <label>Número</label>
+        <input class="resi-input" type="text" id="resiNum" placeholder="145" inputmode="numeric">
+      </div>
+    </div>
+    <div class="resi-form-row">
+      <div class="resi-field">
+        <label>Bairro</label>
+        <input class="resi-input" type="text" id="resiBairro" placeholder="Ex: Jardim América">
+      </div>
+      <div class="resi-field">
+        <label>Cidade</label>
+        <input class="resi-input" type="text" id="resiCidade" value="Dourados">
+      </div>
+    </div>
+    <div class="resi-form-row">
+      <div class="resi-field">
+        <label>Complemento (opcional)</label>
+        <input class="resi-input" type="text" id="resiComp" placeholder="Casa fundos, Apto 12...">
+      </div>
+    </div>
+    <div class="resi-geocode-row">
+      <button class="btn-resi-geocode" id="btnGeocode">📍 Localizar no Mapa</button>
+      <button class="btn-resi-add" id="btnResiAdd">+ Adicionar à Rota</button>
+    </div>
+    <div class="resi-loading" id="resiLoading">
+      <span class="result-spinner"></span> Localizando endereço...
+    </div>
+    <div class="resi-geocode-result" id="resiGeocodeResult">
+      <div class="geo-addr" id="resiGeoAddr"></div>
+      <div class="geo-coords" id="resiGeoCoords"></div>
+      <button class="btn-resi-confirm" id="btnResiConfirm">✅ Confirmar e Adicionar à Rota</button>
+    </div>
+  </div>
+
+  <!-- ── FILA DE ENTREGAS ── -->
+  <div class="fila-header">
+    <span>📑 Rota Otimizada (GPS Ativo)</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="fila-count-badge" id="filaCountBadge">0 paradas</span>
+      <button class="btn-limpar-fila" id="btnLimparFila" style="display:none">Limpar</button>
+    </div>
+  </div>
+  <div class="stops-list" id="stopsList"></div>
+
+</div>
+
+<!-- FROTA -->
+<div id="frota" class="page">
+  <div class="page-title">Controle <span>Frota</span></div>
+  <div class="card">
+    <div class="card-title">⛽ Níveis do Veículo</div>
+    <div class="meter-row">
+      <span class="meter-label">Combust.</span>
+      <div class="meter-bar"><div class="meter-fill" id="fuelBar" style="background:var(--accent)"></div></div>
+      <span class="meter-value" id="fuelVal">0%</span>
+    </div>
+    <div class="meter-row">
+      <span class="meter-label">Arla 32</span>
+      <div class="meter-bar"><div class="meter-fill" id="arlaBar" style="background:var(--accent2)"></div></div>
+      <span class="meter-value" id="arlaVal">0%</span>
+    </div>
+    <div class="field"><label>Combustível (%)</label>
+      <input type="range" min="0" max="100" value="0" id="fuelSlider" style="accent-color:var(--accent)"></div>
+    <div class="field"><label>Nível Arla 32 (%)</label>
+      <input type="range" min="0" max="100" value="0" id="arlaSlider" style="accent-color:var(--accent2)"></div>
+    <div class="field"><label>KM Atual do Veículo</label>
+      <input type="number" placeholder="ex: 142580" id="kmInput" min="0" inputmode="numeric"></div>
+    <div class="field"><label>Placa do Veículo</label>
+      <input type="text" placeholder="ex: ABC-1D23" id="placaFrota" style="text-transform:uppercase"></div>
+    <button class="btn btn-primary" id="btnSalvarFrota">Salvar Registros</button>
+  </div>
+</div>
+
+<!-- OCORRÊNCIAS -->
+<div id="ocorrencias" class="page">
+  <div class="page-title">Registro de <span>Ocorrências</span></div>
+  <div class="card">
+    <div class="card-title">📦 Tipo de Ocorrência</div>
+    <div class="occ-type-grid">
+      <div class="occ-btn">📋 Canhoto Retido</div>
+      <div class="occ-btn">💥 Produto Avariado</div>
+      <div class="occ-btn">📉 Produto Faltante</div>
+      <div class="occ-btn">⏰ Validade Próxima</div>
+      <div class="occ-btn">🚫 Cliente Ausente</div>
+      <div class="occ-btn">🔄 Devolução</div>
+    </div>
+    <div class="field"><label>Nº da NF / Pedido</label><input type="text" placeholder="ex: NF-00123" id="occNF"></div>
+    <div class="field"><label>Nome do Cliente</label><input type="text" placeholder="Nome ou razão social" id="occCliente"></div>
+    <button class="btn btn-danger" id="btnRegistrarOcc">Registrar Ocorrência</button>
+  </div>
+</div>
+
+<!-- PERFIL -->
+<div id="perfil" class="page">
+  <div class="page-title">Meu <span>Perfil</span></div>
+  <div class="card">
+    <div class="avatar-area">
+      <div class="avatar">👤</div>
+      <div class="avatar-name" id="avatarName">Não configurado</div>
+    </div>
+    <div class="field"><label>Nome Completo</label>
+      <input type="text" placeholder="Seu nome completo" id="pNome" autocomplete="name"></div>
+    <div class="field"><label>Veículo / Modelo</label>
+      <input type="text" placeholder="ex: Fiat Fiorino 2025" id="pVeiculo"></div>
+    <button class="btn btn-primary" id="btnSalvarPerfil">Salvar Perfil</button>
+  </div>
+</div>
+
+<!-- FORNECEDORES -->
+<div id="fornecedores" class="page">
+  <div class="page-title"><span>Fornecedores</span></div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🏭 Cadastrar Fornecedor</div></div>
+    <div class="field"><label>Razão Social / Nome</label>
+      <input type="text" id="fNome" placeholder="Nome do fornecedor"></div>
+    <button class="btn btn-primary" id="btnAddFornecedor">+ Adicionar Fornecedor</button>
+  </div>
+  <div class="card" id="fornecedoresLista" style="display:none">
+    <div class="card-title">📋 Lista de Fornecedores</div>
+    <ul class="supplier-list" id="fList"></ul>
+  </div>
+</div>
+
+<!-- ENTREGA -->
+<div id="entrega" class="page">
+  <div class="page-title">Finalizar <span>Entrega</span></div>
+  <div class="card">
+    <div class="card-title">📷 Comprovante de Entrega</div>
+    <div class="field"><label>Número da NF / Pedido</label>
+      <input type="text" placeholder="ex: NF-00456" id="entregaNF"></div>
+    <div class="field"><label>Foto do Comprovante / Canhoto</label>
+      <input type="file" accept="image/*" capture="environment" id="entregaFoto"></div>
+    <button class="btn btn-success" id="btnFinalizarEntrega">✅ Finalizar Entrega</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<nav class="bottom">
+  <button class="navBtn active-nav" data-page="dashboard">
+    <span class="nav-icon">🏠</span><span class="nav-label">Início</span>
+  </button>
+  <button class="navBtn" data-page="frota">
+    <span class="nav-icon">🚚</span><span class="nav-label">Frota</span>
+  </button>
+  <button class="navBtn" data-page="ocorrencias">
+    <span class="nav-icon">📦</span><span class="nav-label">Ocorr.</span>
+  </button>
+  <button class="navBtn" data-page="perfil">
+    <span class="nav-icon">👤</span><span class="nav-label">Perfil</span>
+  </button>
+  <button class="navBtn" data-page="fornecedores">
+    <span class="nav-icon">🏭</span><span class="nav-label">Fornec.</span>
+  </button>
+  <button class="navBtn" data-page="entrega">
+    <span class="nav-icon">📷</span><span class="nav-label">Entrega</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   ESTADO GLOBAL
+══════════════════════════════════════ */
+var APP = {
+  userLat: null,
+  userLon: null,
+  stops: [],          // {lat, lon, name, addr, icon, tipo}
+  fornecedores: [],
+  totalEntregas: 0,
+  pendingGeo: null,   // geocoding residencial pendente
+  online: navigator.onLine,
+  permGPS: false,
+  permCam: false,
+  DOURADOS_LAT: -22.2231,
+  DOURADOS_LON: -54.8120
+};
+
+/* ══════════════════════════════════════
+   OFFLINE / ONLINE
+══════════════════════════════════════ */
+function setOnlineStatus(online) {
+  APP.online = online;
+  var banner = document.getElementById('offlineBanner');
+  if (online) {
+    banner.classList.remove('show');
+  } else {
+    banner.classList.add('show');
+  }
+  // empurra o header para baixo do banner
+  document.querySelector('header').style.top = online ? '0' : '40px';
+}
+window.addEventListener('online',  function(){ setOnlineStatus(true);  showToast('✅ Conexão restaurada!'); });
+window.addEventListener('offline', function(){ setOnlineStatus(false); showToast('📵 Sem conexão de internet'); });
+
+/* ══════════════════════════════════════
+   TOAST SYSTEM
+══════════════════════════════════════ */
+function showToast(msg) {
+  var toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(function() { toast.classList.remove('show'); }, 3000);
+}
+
+/* ══════════════════════════════════════
+   RELÓGIO
+══════════════════════════════════════ */
+function startClock() {
+  function tick() {
+    var n = new Date();
+    var h = String(n.getHours()).padStart(2,'0');
+    var m = String(n.getMinutes()).padStart(2,'0');
+    var s = String(n.getSeconds()).padStart(2,'0');
+    document.getElementById('liveClock').textContent = h+':'+m+':'+s;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ══════════════════════════════════════
+   GPS
+══════════════════════════════════════ */
+function iniciarGPS() {
+  if (!navigator.geolocation) {
+    APP.userLat = APP.DOURADOS_LAT;
+    APP.userLon = APP.DOURADOS_LON;
+    document.getElementById('st-ef').textContent = '📍 GPS não suportado (fixo)';
+    return;
+  }
+  document.getElementById('st-ef').textContent = 'Aguardando GPS...';
+  navigator.geolocation.watchPosition(
+    function(pos) {
+      APP.userLat = pos.coords.latitude;
+      APP.userLon = pos.coords.longitude;
+      APP.permGPS = true;
+      document.getElementById('st-ef').textContent = '📡 GPS Ativo';
+      document.getElementById('st-status').textContent = 'ONLINE';
+      atualizarPermHeader();
+      if (APP.stops.length > 0) { otimizarFila(); renderFila(); }
+    },
+    function(err) {
+      APP.userLat = APP.DOURADOS_LAT;
+      APP.userLon = APP.DOURADOS_LON;
+      var msg = err.code === 1 ? '⚠️ GPS negado (fixo)' : '📍 GPS indisponível (fixo)';
+      document.getElementById('st-ef').textContent = msg;
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+  );
+}
+
+/* ══════════════════════════════════════
+   PERMISSÕES
+══════════════════════════════════════ */
+function abrirModalPerm() { document.getElementById('permModal').classList.add('show'); }
+function fecharModalPerm() { document.getElementById('permModal').classList.remove('show'); }
+
+function solicitarPermissoes() {
+  // GPS
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        APP.userLat = pos.coords.latitude;
+        APP.userLon = pos.coords.longitude;
+        APP.permGPS = true;
+        document.getElementById('pst-geo').textContent = 'OK';
+        document.getElementById('pst-geo').className = 'perm-status ok';
+        atualizarPermHeader();
+      },
+      function() {
+        document.getElementById('pst-geo').textContent = 'NEGADO';
+        document.getElementById('pst-geo').className = 'perm-status neg';
+      }
+    );
+  }
+  // Câmera
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      .then(function(stream) {
+        APP.permCam = true;
+        document.getElementById('pst-cam').textContent = 'OK';
+        document.getElementById('pst-cam').className = 'perm-status ok';
+        atualizarPermHeader();
+        stream.getTracks().forEach(function(t){ t.stop(); });
+      })
+      .catch(function() {
+        document.getElementById('pst-cam').textContent = 'NEGADO';
+        document.getElementById('pst-cam').className = 'perm-status neg';
+      });
+  } else {
+    document.getElementById('pst-cam').textContent = 'N/D';
+    document.getElementById('pst-cam').className = 'perm-status neg';
+  }
+  showToast('📲 Permissões solicitadas!');
+  setTimeout(fecharModalPerm, 2200);
+}
+
+function atualizarPermHeader() {
+  var btn = document.getElementById('btnPermHeader');
+  if (APP.permGPS && APP.permCam) {
+    btn.textContent = '🔓';
+    btn.classList.add('ok');
+  }
+}
+
+/* ══════════════════════════════════════
+   NAVEGAÇÃO
+══════════════════════════════════════ */
+document.querySelectorAll('.navBtn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var pageId = btn.dataset.page;
+    document.querySelectorAll('.page').forEach(function(p) {
+      p.classList.remove('active');
+      p.style.display = 'none';
+    });
+    var pg = document.getElementById(pageId);
+    if (pg) { pg.style.display = 'block'; pg.classList.add('active'); }
+    document.querySelectorAll('.navBtn').forEach(function(b){ b.classList.remove('active-nav'); });
+    btn.classList.add('active-nav');
+  });
+});
+
+/* ══════════════════════════════════════
+   ÍCONES POR TAG
+══════════════════════════════════════ */
+function getIcon(tags) {
+  if (!tags) return '🏬';
+  var s = tags.shop, a = tags.amenity;
+  if (s==='supermarket'||s==='convenience'||s==='grocery') return '🏪';
+  if (s==='butcher') return '🥩';
+  if (a==='bar'||a==='pub'||s==='alcohol') return '🍺';
+  if (a==='restaurant'||a==='fast_food'||a==='cafe') return '🍔';
+  if (s==='bakery') return '🥖';
+  if (s==='pharmacy'||a==='pharmacy') return '💊';
+  if (s==='pet') return '🐾';
+  return '🏬';
+}
+
+/* ══════════════════════════════════════
+   BUSCA OVERPASS
+══════════════════════════════════════ */
+var RESULTADOS_CACHE = [];
+
+document.getElementById('resultsList').addEventListener('click', function(e) {
+  var btn = e.target.closest('.result-add-btn');
+  if (!btn) return;
+  var idx = parseInt(btn.dataset.idx, 10);
+  var item = RESULTADOS_CACHE[idx];
+  if (!item) return;
+  adicionarParada(item.lat, item.lon, item.nome, item.addr, item.icon, 'comercial');
+  btn.outerHTML = '<div class="already-badge">Na fila</div>';
+});
+
+document.querySelectorAll('.cat-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('ativa'); });
+    btn.classList.add('ativa');
+    document.getElementById('addrInput').value = '';
+    document.getElementById('searchClear').style.display = 'none';
+    buscaOverpass(btn.dataset.filtro, null);
+  });
+});
+
+document.getElementById('addrInput').addEventListener('input', function() {
+  var v = this.value;
+  document.getElementById('searchClear').style.display = v ? 'block' : 'none';
+  if (v) document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('ativa'); });
+});
+document.getElementById('addrInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') executarBuscaNome();
+});
+document.getElementById('searchClear').addEventListener('click', function() {
+  document.getElementById('addrInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  document.getElementById('resultsPanel').classList.remove('aberto');
+  RESULTADOS_CACHE = [];
+  document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('ativa'); });
+});
+document.getElementById('btnBuscar').addEventListener('click', executarBuscaNome);
+
+function executarBuscaNome() {
+  var v = document.getElementById('addrInput').value.trim();
+  if (!v || v.length < 2) { showToast('⚠️ Digite o nome do comércio'); return; }
+  buscaOverpass('nome_especifico', v);
+}
+
+function buscaOverpass(filtro, nomeFiltro) {
+  if (!APP.online) { showToast('📵 Sem conexão — busca indisponível'); return; }
+
+  document.getElementById('resultsPanel').classList.add('aberto');
+  document.getElementById('resultTitle').textContent = 'Buscando...';
+  document.getElementById('resultCount').textContent = '...';
+  document.getElementById('resultsList').innerHTML =
+    '<div class="result-loading"><span class="result-spinner"></span>Varrendo estabelecimentos...</div>';
+  RESULTADOS_CACHE = [];
+
+  var lat = APP.userLat || APP.DOURADOS_LAT;
+  var lon = APP.userLon || APP.DOURADOS_LON;
+  var raio = 15000;
+  var q = '';
+
+  if (filtro === 'nome_especifico' && nomeFiltro) {
+    var t = nomeFiltro.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+    q = '[out:json][timeout:20];(' +
+        'node["name"~"'+t+'",i](around:'+raio+','+lat+','+lon+');' +
+        'way["name"~"'+t+'",i](around:'+raio+','+lat+','+lon+');' +
+        ');out tags center;';
+  } else if (filtro === 'commercial_nodes') {
+    q = '[out:json][timeout:20];(' +
+        'node["shop"](around:'+raio+','+lat+','+lon+');' +
+        'node["craft"](around:'+raio+','+lat+','+lon+');' +
+        ');out tags center;';
+  } else {
+    var partes = filtro.split(' ou ');
+    var sub = partes.map(function(p) {
+      return 'node['+p+'](around:'+raio+','+lat+','+lon+');' +
+             'way['+p+'](around:'+raio+','+lat+','+lon+');';
+    }).join('');
+    q = '[out:json][timeout:20];('+sub+');out tags center;';
+  }
+
+  var endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+
+  function tentarEndpoint(i) {
+    if (i >= endpoints.length) {
+      document.getElementById('resultsList').innerHTML =
+        '<div class="result-empty">⚠️ Servidor de mapas indisponível. Tente novamente.</div>';
+      document.getElementById('resultCount').textContent = '0';
+      return;
+    }
+    fetch(endpoints[i] + '?data=' + encodeURIComponent(q))
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP '+r.status);
+        return r.json();
+      })
+      .then(function(data) {
+        if (!data || !data.elements || !data.elements.length) {
+          document.getElementById('resultsList').innerHTML =
+            '<div class="result-empty">😕 Nenhum estabelecimento encontrado no perímetro.</div>';
+          document.getElementById('resultCount').textContent = '0';
+          return;
+        }
+        renderizarComercial(data.elements);
+      })
+      .catch(function() { tentarEndpoint(i + 1); });
+  }
+  tentarEndpoint(0);
+}
+
+function renderizarComercial(elementos) {
+  var list = document.getElementById('resultsList');
+  document.getElementById('resultTitle').textContent = 'Comércios Encontrados';
+  var itens = elementos.filter(function(el) {
+    return el.tags && (el.tags.name || el.tags.operator);
+  });
+  document.getElementById('resultCount').textContent = itens.length;
+  list.innerHTML = '';
+  RESULTADOS_CACHE = [];
+
+  if (!itens.length) {
+    list.innerHTML = '<div class="result-empty">😕 Nenhum ponto com letreiro mapeado.</div>';
+    return;
+  }
+
+  itens.forEach(function(item, idx) {
+    var lat = item.lat || (item.center && item.center.lat);
+    var lon = item.lon || (item.center && item.center.lon);
+    if (!lat || !lon) return;
+
+    var nome  = item.tags.name || item.tags.operator || 'Comércio';
+    var rua   = item.tags['addr:street'] || '';
+    var num   = item.tags['addr:housenumber'] || '';
+    var bairro= item.tags['addr:suburb'] || item.tags['addr:neighbourhood'] || '';
+    var addr  = 'Dourados - MS';
+    if (rua)                       addr = rua + (num ? ', '+num : '') + (bairro ? ' - '+bairro : '');
+    else if (item.tags['addr:place']) addr = item.tags['addr:place'] + ' - Dourados';
+
+    var icon = getIcon(item.tags);
+    var jaTem = APP.stops.some(function(s) {
+      return Math.abs(s.lat - lat) < 0.0001 && Math.abs(s.lon - lon) < 0.0001;
+    });
+
+    RESULTADOS_CACHE[idx] = { lat: lat, lon: lon, nome: nome, addr: addr, icon: icon };
+
+    var div = document.createElement('div');
+    div.className = 'result-item';
+
+    var actionHTML = jaTem
+      ? '<div class="already-badge">Na fila</div>'
+      : '<button class="result-add-btn" data-idx="'+idx+'">+ Rota</button>';
+
+    div.innerHTML =
+      '<div class="result-icon">'+icon+'</div>' +
+      '<div class="result-info">' +
+        '<div class="result-name">'+escHtml(nome)+'</div>' +
+        '<div class="result-addr">'+escHtml(addr)+'</div>' +
+      '</div>' +
+      actionHTML;
+    list.appendChild(div);
+  });
+}
+
+function escHtml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════
+   GEOCODING RESIDENCIAL (Nominatim)
+══════════════════════════════════════ */
+document.getElementById('btnGeocode').addEventListener('click', geocodificarEndereco);
+document.getElementById('btnResiAdd').addEventListener('click', adicionarResidencialDireto);
+document.getElementById('btnResiConfirm').addEventListener('click', confirmarResidencial);
+
+function montarEnderecoQuery() {
+  var rua    = document.getElementById('resiRua').value.trim();
+  var num    = document.getElementById('resiNum').value.trim();
+  var bairro = document.getElementById('resiBairro').value.trim();
+  var cidade = document.getElementById('resiCidade').value.trim() || 'Dourados';
+  return rua + (num?' '+num:'') + (bairro?', '+bairro:'') + ', '+cidade+', MS, Brasil';
+}
+
+function geocodificarEndereco() {
+  var rua = document.getElementById('resiRua').value.trim();
+  if (!rua) { showToast('⚠️ Informe a rua'); return; }
+  if (!APP.online) { showToast('📵 Sem conexão — geocoding indisponível'); return; }
+
+  APP.pendingGeo = null;
+  document.getElementById('resiLoading').classList.add('visible');
+  document.getElementById('resiGeocodeResult').classList.remove('visible');
+
+  var q = montarEnderecoQuery();
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q),
+    { headers: { 'Accept-Language': 'pt-BR', 'User-Agent': 'PoupaCia-App/4.1' } })
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      document.getElementById('resiLoading').classList.remove('visible');
+      if (!data || !data.length) { showToast('❌ Endereço não encontrado. Verifique os dados.'); return; }
+      var res = data[0];
+      APP.pendingGeo = { lat: parseFloat(res.lat), lon: parseFloat(res.lon), display: res.display_name };
+      document.getElementById('resiGeoAddr').textContent = res.display_name;
+      document.getElementById('resiGeoCoords').textContent =
+        'Lat: '+parseFloat(res.lat).toFixed(5)+' | Lon: '+parseFloat(res.lon).toFixed(5);
+      document.getElementById('resiGeocodeResult').classList.add('visible');
+    })
+    .catch(function() {
+      document.getElementById('resiLoading').classList.remove('visible');
+      showToast('⚠️ Erro ao localizar. Verifique a conexão.');
+    });
+}
+
+function confirmarResidencial() {
+  if (!APP.pendingGeo) return;
+  var nome  = document.getElementById('resiNome').value.trim() || 'Residência';
+  var comp  = document.getElementById('resiComp').value.trim();
+  var label = nome + (comp ? ' ('+comp+')' : '');
+  adicionarParada(APP.pendingGeo.lat, APP.pendingGeo.lon, label, APP.pendingGeo.display, '🏠', 'residencial');
+  limparFormResi();
+  document.getElementById('resiGeocodeResult').classList.remove('visible');
+  APP.pendingGeo = null;
+}
+
+function adicionarResidencialDireto() {
+  var rua = document.getElementById('resiRua').value.trim();
+  if (!rua) { showToast('⚠️ Informe ao menos a rua'); return; }
+  var nome  = document.getElementById('resiNome').value.trim() || 'Residência';
+  var num   = document.getElementById('resiNum').value.trim();
+  var bairro= document.getElementById('resiBairro').value.trim();
+  var cidade= document.getElementById('resiCidade').value.trim() || 'Dourados';
+  var comp  = document.getElementById('resiComp').value.trim();
+  var label = nome + (comp ? ' ('+comp+')' : '');
+  var addr  = rua+(num?', '+num:'')+(bairro?' - '+bairro:'')+', '+cidade+(comp?' ('+comp+')':'');
+
+  if (!APP.online) {
+    var lat = APP.DOURADOS_LAT + (Math.random()-0.5)*0.02;
+    var lon = APP.DOURADOS_LON + (Math.random()-0.5)*0.02;
+    adicionarParada(lat, lon, label, addr, '🏠', 'residencial');
+    showToast('⚠️ Coordenada estimada (sem conexão)');
+    limparFormResi();
+    return;
+  }
+
+  document.getElementById('resiLoading').classList.add('visible');
+  var q = montarEnderecoQuery();
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q),
+    { headers: { 'Accept-Language': 'pt-BR', 'User-Agent': 'PoupaCia-App/4.1' } })
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      document.getElementById('resiLoading').classList.remove('visible');
+      var lat, lon;
+      if (data && data.length) {
+        lat = parseFloat(data[0].lat);
+        lon = parseFloat(data[0].lon);
+        addr = data[0].display_name;
+      } else {
+        lat = APP.DOURADOS_LAT + (Math.random()-0.5)*0.02;
+        lon = APP.DOURADOS_LON + (Math.random()-0.5)*0.02;
+        showToast('⚠️ Endereço estimado — verifique no mapa');
+      }
+      adicionarParada(lat, lon, label, addr, '🏠', 'residencial');
+      limparFormResi();
+    })
+    .catch(function() {
+      document.getElementById('resiLoading').classList.remove('visible');
+      showToast('⚠️ Erro de conexão ao geocodificar');
+    });
+}
+
+function limparFormResi() {
+  ['resiNome','resiRua','resiNum','resiBairro','resiComp'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('resiCidade').value = 'Dourados';
+}
+
+/* ══════════════════════════════════════
+   LÓGICA DE PARADAS / OTIMIZAÇÃO
+══════════════════════════════════════ */
+function adicionarParada(lat, lon, nome, addr, icon, tipo) {
+  var jaTem = APP.stops.some(function(s) {
+    return Math.abs(s.lat-lat) < 0.00005 && Math.abs(s.lon-lon) < 0.00005;
+  });
+  if (jaTem) { showToast('⚠️ Já está na rota!'); return; }
+  APP.stops.push({ lat:lat, lon:lon, name:nome, addr:addr, icon:icon||'🏬', tipo:tipo||'comercial', distancia:0 });
+  otimizarFila();
+  renderFila();
+  atualizarRotaStats();
+  showToast('📍 Adicionado à rota!');
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2-lat1)*Math.PI/180;
+  var dLon = (lon2-lon1)*Math.PI/180;
+  var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+    Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function otimizarFila() {
+  if (!APP.stops.length) return;
+  var oLat = APP.userLat || APP.DOURADOS_LAT;
+  var oLon = APP.userLon || APP.DOURADOS_LON;
+  var copia = APP.stops.slice();
+  var resultado = [];
+  var pLat = oLat, pLon = oLon;
+  while (copia.length) {
+    var idx = 0, menor = Infinity;
+    for (var i = 0; i < copia.length; i++) {
+      var d = haversine(pLat, pLon, copia[i].lat, copia[i].lon);
+      if (d < menor) { menor = d; idx = i; }
+    }
+    copia[idx].distancia = menor;
+    resultado.push(copia.splice(idx,1)[0]);
+    pLat = resultado[resultado.length-1].lat;
+    pLon = resultado[resultado.length-1].lon;
+  }
+  APP.stops = resultado;
+}
+
+function renderFila() {
+  var container = document.getElementById('stopsList');
+  var badge     = document.getElementById('filaCountBadge');
+  var btnLimpar = document.getElementById('btnLimparFila');
+  container.innerHTML = '';
+
+  document.getElementById('st-pendentes').textContent = APP.stops.length;
+
+  if (!APP.stops.length) {
+    document.getElementById('st-km').textContent = '—';
+    badge.textContent = '0 paradas';
+    btnLimpar.style.display = 'none';
+    container.innerHTML =
+      '<div class="empty-state">' +
+      '<div class="es-icon">📦</div>' +
+      '<div class="es-text">Nenhuma parada ainda.<br>Use os módulos acima para montar a rota.</div>' +
+      '</div>';
+    return;
+  }
+
+  badge.textContent = APP.stops.length + ' parada(s)';
+  btnLimpar.style.display = 'block';
+  document.getElementById('st-km').textContent = APP.stops[0].distancia.toFixed(1);
+
+  APP.stops.forEach(function(stop, index) {
+    var isPrimeira    = index === 0;
+    var isResidencial = stop.tipo === 'residencial';
+
+    var card = document.createElement('div');
+    card.className = 'stop-card' +
+      (isPrimeira ? ' primeira' : '') +
+      (isResidencial ? ' tipo-residencial' : '');
+
+    var badgeLabel = isPrimeira ? '🔥 PRÓXIMA ENTREGA' : 'Parada '+(index+1);
+    var typeTag = isResidencial
+      ? '<span class="stop-type-tag tag-residencial">🏠 Residencial</span>'
+      : '<span class="stop-type-tag tag-comercial">🏪 Comércio</span>';
+
+    card.innerHTML =
+      '<div class="stop-top-row">' +
+        '<div class="stop-badge-ordem">'+badgeLabel+'</div>'+typeTag+
+        '<span>'+stop.icon+'</span>' +
+      '</div>' +
+      '<div class="stop-info-main">' +
+        '<div class="stop-name-title">'+escHtml(stop.name)+'</div>' +
+        '<div class="stop-addr-sub">'+escHtml(stop.addr)+'</div>' +
+        '<div class="stop-distance-info">📍 '+stop.distancia.toFixed(1)+' km</div>' +
+      '</div>' +
+      '<div class="stop-actions-row">' +
+        '<button class="btn-maps-direct" data-lat="'+stop.lat+'" data-lon="'+stop.lon+'">🗺️ Rota no Maps</button>' +
+        '<button class="btn-stop-delete" data-idx="'+index+'">✕</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.btn-maps-direct').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      abrirMapsStopped(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lon));
+    });
+  });
+  container.querySelectorAll('.btn-stop-delete').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      removerParada(parseInt(btn.dataset.idx, 10));
+    });
+  });
+}
+
+/* ══════════════════════════════════════
+   ROTEIRIZAÇÃO ── MAPS EXTERNO
+══════════════════════════════════════ */
+function abrirMapsStopped(lat, lon) {
+  var origem = (APP.userLat && APP.userLon)
+    ? APP.userLat+','+APP.userLon
+    : APP.DOURADOS_LAT+','+APP.DOURADOS_LON;
+  var url = 'https://www.google.com/maps/dir/?api=1' +
+    '&origin='      + origem +
+    '&destination=' + lat+','+lon +
+    '&travelmode=driving';
+  window.open(url, '_blank');
+}
+
+document.getElementById('btnRotaCompleta').addEventListener('click', abrirRotaCompleta);
+document.getElementById('btnRotaWaze').addEventListener('click', abrirRotaWaze);
+
+function abrirRotaCompleta() {
+  var stops = APP.stops;
+  if (!stops.length) { showToast('⚠️ Adicione paradas primeiro'); return; }
+
+  var max = Math.min(stops.length, 25);
+  var lista = stops.slice(0, max);
+
+  var origem = (APP.userLat && APP.userLon)
+    ? APP.userLat+','+APP.userLon
+    : APP.DOURADOS_LAT+','+APP.DOURADOS_LON;
+
+  if (lista.length === 1) {
+    var url = 'https://www.google.com/maps/dir/?api=1' +
+      '&origin='      + origem +
+      '&destination=' + lista[0].lat+','+lista[0].lon +
+      '&travelmode=driving';
+    window.open(url, '_blank');
+    showToast('🗺️ Rota aberta no Maps!');
+    return;
+  }
+
+  var destino    = lista[lista.length-1].lat+','+lista[lista.length-1].lon;
+  var waypoints  = lista.slice(0, lista.length-1)
+    .map(function(s){ return s.lat+','+s.lon; })
+    .join('|');
+
+  var url = 'https://www.google.com/maps/dir/?api=1' +
+    '&origin='      + encodeURIComponent(origem) +
+    '&destination=' + encodeURIComponent(destino) +
+    '&waypoints='   + encodeURIComponent(waypoints) +
+    '&travelmode=driving';
+
+  window.open(url, '_blank');
+  if (stops.length > 25) showToast('🗺️ Exibindo as primeiras 25 paradas');
+  else showToast('🗺️ Rota completa aberta no Maps!');
+}
+
+function abrirRotaWaze() {
+  if (!APP.stops.length) return;
+  var s = APP.stops[0];
+  window.open('https://waze.com/ul?ll='+s.lat+','+s.lon+'&navigate=yes', '_blank');
+  showToast('🟦 Abrindo no Waze...');
+}
+
+function atualizarRotaStats() {
+  var t = APP.stops.length;
+  var c = APP.stops.filter(function(s){ return s.tipo !== 'residencial'; }).length;
+  var r = APP.stops.filter(function(s){ return s.tipo === 'residencial'; }).length;
+
+  var dist = 0;
+  if (t) {
+    var pLat = APP.userLat||APP.DOURADOS_LAT, pLon = APP.userLon||APP.DOURADOS_LON;
+    APP.stops.forEach(function(s){
+      dist += haversine(pLat, pLon, s.lat, s.lon);
+      pLat = s.lat; pLon = s.lon;
+    });
+  }
+
+  document.getElementById('rm-total').textContent       = t;
+  document.getElementById('rm-comercial').textContent   = c;
+  document.getElementById('rm-residencial').textContent = r;
+  document.getElementById('rm-dist').textContent        = t ? dist.toFixed(0) : '—';
+
+  document.getElementById('btnRotaCompleta').disabled = t < 1;
+  document.getElementById('btnRotaWaze').disabled     = t < 1;
+}
+
+function removerParada(idx) {
+  APP.stops.splice(idx, 1);
+  otimizarFila();
+  renderFila();
+  atualizarRotaStats();
+  showToast('🗑️ Parada removida');
+}
+
+document.getElementById('btnLimparFila').addEventListener('click', function() {
+  if (!confirm('Limpar todas as paradas da rota?')) return;
+  APP.stops = [];
+  renderFila();
+  atualizarRotaStats();
+});
+
+/* ══════════════════════════════════════
+   FROTA
+══════════════════════════════════════ */
+document.getElementById('fuelSlider').addEventListener('input', function() {
+  document.getElementById('fuelBar').style.width = this.value+'%';
+  document.getElementById('fuelVal').textContent = this.value+'%';
+});
+document.getElementById('arlaSlider').addEventListener('input', function() {
+  document.getElementById('arlaBar').style.width = this.value+'%';
+  document.getElementById('arlaVal').textContent = this.value+'%';
+});
+document.getElementById('btnSalvarFrota').addEventListener('click', function() {
+  showToast('✅ Registros de frota salvos!');
+});
+
+/* ══════════════════════════════════════
+   OCORRÊNCIAS
+══════════════════════════════════════ */
+document.querySelectorAll('.occ-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.occ-btn').forEach(function(b){ b.classList.remove('selected'); });
+    btn.classList.add('selected');
+  });
+});
+document.getElementById('btnRegistrarOcc').addEventListener('click', function() {
+  showToast('⚠️ Ocorrência registrada!');
+});
+
+/* ══════════════════════════════════════
+   PERFIL
+══════════════════════════════════════ */
+document.getElementById('pNome').addEventListener('input', function() {
+  document.getElementById('avatarName').textContent = this.value || 'Não configurado';
+});
+document.getElementById('btnSalvarPerfil').addEventListener('click', function() {
+  showToast('✅ Perfil salvo!');
+});
+
+/* ══════════════════════════════════════
+   FORNECEDORES
+══════════════════════════════════════ */
+document.getElementById('btnAddFornecedor').addEventListener('click', function() {
+  var nome = document.getElementById('fNome').value.trim();
+  if(!nome) { showToast('⚠️ Informe o nome do fornecedor'); return; }
+  
+  APP.fornecedores.push(nome);
+  document.getElementById('fNome').value = '';
+  
+  var fList = document.getElementById('fList');
+  fList.innerHTML = '';
+  APP.fornecedores.forEach(function(f) {
+    var li = document.createElement('li');
+    li.className = 'supplier-item';
+    li.innerHTML = '<div class="supplier-name"><div class="supplier-dot"></div>' + escHtml(f) + '</div>';
+    fList.appendChild(li);
+  });
+  
+  document.getElementById('fornecedoresLista').style.display = 'block';
+  showToast('✅ Fornecedor cadastrado!');
+});
+
+/* ══════════════════════════════════════
+   FINALIZAR ENTREGA
+══════════════════════════════════════ */
+document.getElementById('btnFinalizarEntrega').addEventListener('click', function() {
+  var nf = document.getElementById('entregaNF').value.trim();
+  if(!nf) { showToast('⚠️ Digite o número da NF/Pedido'); return; }
+  
+  showToast('✅ Entrega finalizada com sucesso!');
+  document.getElementById('entregaNF').value = '';
+  document.getElementById('entregaFoto').value = '';
+  
+  APP.totalEntregas++;
+  document.getElementById('st-entregas').textContent = APP.totalEntregas;
+});
+
+/* ══════════════════════════════════════
+   INICIALIZAÇÃO DO APP
+══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', function() {
+  startClock();
+  setOnlineStatus(navigator.onLine);
+  iniciarGPS();
+  renderFila();
+  atualizarRotaStats();
+});
+</script>
+</body>
+</html>
